@@ -1,0 +1,8 @@
+{
+  "name": "Neon Drift",
+  "description": "A 3D isometric neon drift racer with keyboard driving, chained drift combos, mythic vehicle powers, garage shop upgrades, and playful synth audio.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

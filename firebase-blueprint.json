@@ -1,0 +1,132 @@
+{
+  "entities": {
+    "UserGarageProfile": {
+      "title": "UserGarageProfile",
+      "description": "Authenticated player's cloud garage, credits, career stats, unlocked vehicles, upgrades, boosters, skins, custom colors, and track records.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Player display name.",
+          "minLength": 0,
+          "maxLength": 80
+        },
+        "cash": {
+          "type": "number",
+          "description": "Current drift credits balance."
+        },
+        "unlockedCars": {
+          "type": "array",
+          "description": "List of unlocked vehicle type identifiers."
+        },
+        "upgrades": {
+          "type": "object",
+          "description": "Map of upgrade tier levels (0-8)."
+        },
+        "boosters": {
+          "type": "object",
+          "description": "Inventory counts for consumable run boosters."
+        },
+        "armedBoosters": {
+          "type": "object",
+          "description": "Boolean flags for armed boosters on next run."
+        },
+        "unlockedSkins": {
+          "type": "array",
+          "description": "Owned vehicle theme skin IDs."
+        },
+        "equippedSkin": {
+          "type": "string",
+          "description": "Currently equipped skin ID.",
+          "minLength": 1,
+          "maxLength": 32,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "carColors": {
+          "type": "object",
+          "description": "Per-vehicle RGB color and plasma overrides."
+        },
+        "currencyLogo": {
+          "type": "string",
+          "description": "Selected currency emblem ID.",
+          "minLength": 1,
+          "maxLength": 20,
+          "enum": ["crest", "volt", "wheel"]
+        },
+        "musicOn": {
+          "type": "boolean",
+          "description": "Synthwave music toggle state."
+        },
+        "musicProg": {
+          "type": "string",
+          "description": "Selected synthwave chord progression ID.",
+          "minLength": 1,
+          "maxLength": 32,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "weather": {
+          "type": "object",
+          "description": "Saved weather & atmosphere settings."
+        },
+        "laps": {
+          "type": "number",
+          "description": "Selected race lap count (1-10)."
+        },
+        "best": {
+          "type": "object",
+          "description": "Per-track personal best times and drift scores."
+        },
+        "stats": {
+          "type": "object",
+          "description": "Career progression stats (runs, wins, mythicWins, bestDrift, totalCashEarned)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was first created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest garage sync."
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "cash",
+        "unlockedCars",
+        "upgrades",
+        "boosters",
+        "armedBoosters",
+        "unlockedSkins",
+        "equippedSkin",
+        "carColors",
+        "currencyLogo",
+        "musicOn",
+        "musicProg",
+        "weather",
+        "laps",
+        "best",
+        "stats",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserGarageProfile"
+      },
+      "description": "Owner-only player garage save document storing progression, vehicles, credits, and preferences."
+    }
+  }
+}
