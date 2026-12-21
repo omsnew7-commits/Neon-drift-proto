@@ -85,7 +85,7 @@
         },
         "stats": {
           "type": "object",
-          "description": "Career progression stats (runs, wins, mythicWins, bestDrift, totalCashEarned)."
+          "description": "Career progression stats (runs, wins, mythicWins, bestDrift, totalCashEarned, winStars)."
         },
         "createdAt": {
           "type": "string",

@@ -12,8 +12,10 @@ import {
   normalizeArmedBoosters,
   normalizeStats,
   isCarUnlocked,
+  getCarStarCost,
   checkCarRequirement,
   purchaseVehicle,
+  purchaseVehicleWithWinStars,
   purchaseUpgrade,
   purchaseBooster,
   toggleArmedBooster,
@@ -130,6 +132,38 @@ test('run boosters can be purchased, toggled, and consumed cleanly when starting
     wins: 0,
     mythicWins: 3,
     bestDrift: 0,
-    totalCashEarned: 0
+    totalCashEarned: 0,
+    winStars: 0,
   });
+});
+
+test('win stars unlock vehicles directly and are consumed after purchase', () => {
+  const starters = normalizeUnlockedCars([]);
+  assert.equal(getCarStarCost('coupe'), 0);
+  assert.equal(getCarStarCost('truck'), 1);
+  assert.ok(getCarStarCost('daemon') >= 20);
+
+  const notEnough = purchaseVehicleWithWinStars(0, starters, 'truck');
+  assert.equal(notEnough.ok, false);
+  assert.equal(notEnough.reason, 'stars');
+  assert.equal(notEnough.winStars, 0);
+
+  const bought = purchaseVehicleWithWinStars(2, starters, 'truck');
+  assert.equal(bought.ok, true);
+  assert.equal(bought.spent, 1);
+  assert.equal(bought.winStars, 1);
+  assert.equal(isCarUnlocked(bought.unlockedCars, 'truck'), true);
+
+  // Buying a milestone vehicle with win stars bypasses requirement and consumes the stars
+  const boughtSuper = purchaseVehicleWithWinStars(3, bought.unlockedCars, 'super');
+  assert.equal(boughtSuper.ok, true);
+  assert.equal(boughtSuper.spent, 3);
+  assert.equal(boughtSuper.winStars, 0);
+  assert.equal(isCarUnlocked(boughtSuper.unlockedCars, 'super'), true);
+
+  // Duplicate purchase fails without consuming win stars
+  const dup = purchaseVehicleWithWinStars(5, boughtSuper.unlockedCars, 'super');
+  assert.equal(dup.ok, false);
+  assert.equal(dup.reason, 'owned');
+  assert.equal(dup.winStars, 5);
 });

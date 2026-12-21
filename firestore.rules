@@ -7,7 +7,7 @@ service cloud.firestore {
     }
 
     function isValidId(id) {
-      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_-]+$');
     }
 
     function incoming() {
@@ -81,12 +81,13 @@ service cloud.firestore {
     function isValidStats(s) {
       return s is map
         && s.keys().hasAll(['runs', 'wins', 'mythicWins', 'bestDrift', 'totalCashEarned'])
-        && s.keys().hasOnly(['runs', 'wins', 'mythicWins', 'bestDrift', 'totalCashEarned'])
+        && s.keys().hasOnly(['runs', 'wins', 'mythicWins', 'bestDrift', 'totalCashEarned', 'winStars'])
         && isNonNegNumber(s.runs, 1000000)
         && isNonNegNumber(s.wins, 1000000)
         && isNonNegNumber(s.mythicWins, 1000000)
         && isNonNegNumber(s.bestDrift, 100000000)
-        && isNonNegNumber(s.totalCashEarned, 1000000000);
+        && isNonNegNumber(s.totalCashEarned, 1000000000)
+        && (!('winStars' in s) || isNonNegNumber(s.winStars, 1000000));
     }
 
     function isValidUserProfile(data) {
@@ -121,7 +122,7 @@ service cloud.firestore {
         && data.equippedSkin is string
         && data.equippedSkin.size() >= 1
         && data.equippedSkin.size() <= 32
-        && data.equippedSkin.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.equippedSkin.matches('^[a-zA-Z0-9_-]+$')
         && data.carColors is map
         && data.carColors.size() <= 40
         && data.currencyLogo is string
@@ -132,7 +133,7 @@ service cloud.firestore {
         && data.musicProg is string
         && data.musicProg.size() >= 1
         && data.musicProg.size() <= 32
-        && data.musicProg.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.musicProg.matches('^[a-zA-Z0-9_-]+$')
         && isValidWeather(data.weather)
         && isIntInRange(data.laps, 1, 10)
         && data.best is map

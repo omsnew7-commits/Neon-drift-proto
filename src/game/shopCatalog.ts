@@ -10,6 +10,7 @@ export interface CareerStats {
   mythicWins: number;
   bestDrift: number;
   totalCashEarned: number;
+  winStars: number;
 }
 
 export interface UnlockRequirement {
@@ -23,6 +24,7 @@ export interface UnlockRequirement {
 export interface VehiclePriceSpec {
   type: string;
   price: number;
+  starCost?: number;
   category: VehicleCategory;
   isBike?: boolean;
   isFlier?: boolean;
@@ -32,45 +34,50 @@ export interface VehiclePriceSpec {
 
 export const VEHICLE_SHOP_CATALOG: Record<string, VehiclePriceSpec> = {
   // Starters (Free — 1 car, 1 flier, 1 flying mythic)
-  coupe: { type: 'coupe', price: 0, category: 'car' },
-  plane: { type: 'plane', price: 0, category: 'flier', isFlier: true },
-  pegasus: { type: 'pegasus', price: 0, category: 'mythic', isFlier: true, isMythic: true },
+  coupe: { type: 'coupe', price: 0, starCost: 0, category: 'car' },
+  plane: { type: 'plane', price: 0, starCost: 0, category: 'flier', isFlier: true },
+  pegasus: { type: 'pegasus', price: 0, starCost: 0, category: 'mythic', isFlier: true, isMythic: true },
 
-  // Tier 1: Street, Muscle & Rally (Credits Only)
-  truck: { type: 'truck', price: 900, category: 'car' },
-  pod: { type: 'pod', price: 1250, category: 'car' },
-  muscle: { type: 'muscle', price: 1600, category: 'car' },
-  bike: { type: 'bike', price: 2100, category: 'bike', isBike: true },
-  rally: { type: 'rally', price: 2600, category: 'car' },
+  // Tier 1: Street, Muscle & Rally (Credits Only or Win Stars)
+  truck: { type: 'truck', price: 900, starCost: 1, category: 'car' },
+  pod: { type: 'pod', price: 1250, starCost: 1, category: 'car' },
+  muscle: { type: 'muscle', price: 1600, starCost: 2, category: 'car' },
+  bike: { type: 'bike', price: 2100, starCost: 2, category: 'bike', isBike: true },
+  rally: { type: 'rally', price: 2600, starCost: 2, category: 'car' },
 
-  // Tier 2: Pro Cars & Early Fliers (Higher prices + early career milestones)
+  // Tier 2: Pro Cars & Early Fliers (Higher prices + early career milestones, or Win Stars)
   ship: {
     type: 'ship',
     price: 3200,
+    starCost: 3,
     category: 'car',
     req: { runs: 2, label: '2 Completed Runs' }
   },
   super: {
     type: 'super',
     price: 4000,
+    starCost: 3,
     category: 'car',
     req: { wins: 1, label: '1 Race Win' }
   },
   warp: {
     type: 'warp',
     price: 4800,
+    starCost: 4,
     category: 'car',
     req: { wins: 2, label: '2 Race Wins' }
   },
   dragster: {
     type: 'dragster',
     price: 5600,
+    starCost: 4,
     category: 'car',
     req: { wins: 2, label: '2 Race Wins' }
   },
   jet: {
     type: 'jet',
     price: 6200,
+    starCost: 5,
     category: 'flier',
     isFlier: true,
     req: { wins: 3, label: '3 Race Wins' }
@@ -78,20 +85,23 @@ export const VEHICLE_SHOP_CATALOG: Record<string, VehiclePriceSpec> = {
   titan: {
     type: 'titan',
     price: 6800,
+    starCost: 5,
     category: 'car',
     req: { wins: 3, label: '3 Race Wins' }
   },
 
-  // Tier 3: Apex Machines & Advanced Fliers (Challenging milestones + steep cost)
+  // Tier 3: Apex Machines & Advanced Fliers (Challenging milestones + steep cost, or Win Stars)
   chrono: {
     type: 'chrono',
     price: 7800,
+    starCost: 6,
     category: 'car',
     req: { wins: 4, label: '4 Race Wins' }
   },
   ufo: {
     type: 'ufo',
     price: 8600,
+    starCost: 6,
     category: 'flier',
     isFlier: true,
     req: { wins: 4, label: '4 Race Wins' }
@@ -99,6 +109,7 @@ export const VEHICLE_SHOP_CATALOG: Record<string, VehiclePriceSpec> = {
   stealth: {
     type: 'stealth',
     price: 9600,
+    starCost: 7,
     category: 'flier',
     isFlier: true,
     req: { wins: 5, label: '5 Race Wins' }
@@ -106,18 +117,21 @@ export const VEHICLE_SHOP_CATALOG: Record<string, VehiclePriceSpec> = {
   f1: {
     type: 'f1',
     price: 10800,
+    starCost: 8,
     category: 'car',
     req: { wins: 5, label: '5 Race Wins' }
   },
   phase: {
     type: 'phase',
     price: 11800,
+    starCost: 8,
     category: 'car',
     req: { wins: 6, label: '6 Race Wins' }
   },
   storm: {
     type: 'storm',
     price: 12800,
+    starCost: 9,
     category: 'bike',
     isBike: true,
     req: { wins: 6, label: '6 Race Wins' }
@@ -125,6 +139,7 @@ export const VEHICLE_SHOP_CATALOG: Record<string, VehiclePriceSpec> = {
   skyblade: {
     type: 'skyblade',
     price: 13800,
+    starCost: 10,
     category: 'flier',
     isFlier: true,
     req: { wins: 7, label: '7 Race Wins' }
@@ -132,14 +147,16 @@ export const VEHICLE_SHOP_CATALOG: Record<string, VehiclePriceSpec> = {
   singularity: {
     type: 'singularity',
     price: 15000,
+    starCost: 11,
     category: 'car',
     req: { wins: 7, bestDrift: 2500, label: '7 Wins & 2,500 Drift Score' }
   },
 
-  // Tier 4: Mythics (High-prestige gates + steep Mythic pricing)
+  // Tier 4: Mythics (High-prestige gates + steep Mythic pricing, or Win Stars)
   kraken: {
     type: 'kraken',
     price: 18000,
+    starCost: 12,
     category: 'mythic',
     isMythic: true,
     req: { mythicWins: 2, label: '2 Mythic Wins' }
@@ -147,6 +164,7 @@ export const VEHICLE_SHOP_CATALOG: Record<string, VehiclePriceSpec> = {
   hydra: {
     type: 'hydra',
     price: 20500,
+    starCost: 13,
     category: 'mythic',
     isMythic: true,
     req: { mythicWins: 3, label: '3 Mythic Wins' }
@@ -154,6 +172,7 @@ export const VEHICLE_SHOP_CATALOG: Record<string, VehiclePriceSpec> = {
   unicorn: {
     type: 'unicorn',
     price: 22500,
+    starCost: 14,
     category: 'mythic',
     isFlier: true,
     isMythic: true,
@@ -162,6 +181,7 @@ export const VEHICLE_SHOP_CATALOG: Record<string, VehiclePriceSpec> = {
   dragon: {
     type: 'dragon',
     price: 25000,
+    starCost: 15,
     category: 'mythic',
     isFlier: true,
     isMythic: true,
@@ -170,6 +190,7 @@ export const VEHICLE_SHOP_CATALOG: Record<string, VehiclePriceSpec> = {
   leviathan: {
     type: 'leviathan',
     price: 27500,
+    starCost: 16,
     category: 'mythic',
     isMythic: true,
     req: { mythicWins: 5, label: '5 Mythic Wins' }
@@ -177,6 +198,7 @@ export const VEHICLE_SHOP_CATALOG: Record<string, VehiclePriceSpec> = {
   cerberus: {
     type: 'cerberus',
     price: 30000,
+    starCost: 17,
     category: 'mythic',
     isMythic: true,
     req: { mythicWins: 6, label: '6 Mythic Wins' }
@@ -184,6 +206,7 @@ export const VEHICLE_SHOP_CATALOG: Record<string, VehiclePriceSpec> = {
   griffin: {
     type: 'griffin',
     price: 33000,
+    starCost: 18,
     category: 'mythic',
     isFlier: true,
     isMythic: true,
@@ -192,6 +215,7 @@ export const VEHICLE_SHOP_CATALOG: Record<string, VehiclePriceSpec> = {
   kitsune: {
     type: 'kitsune',
     price: 36000,
+    starCost: 19,
     category: 'mythic',
     isFlier: true,
     isMythic: true,
@@ -200,6 +224,7 @@ export const VEHICLE_SHOP_CATALOG: Record<string, VehiclePriceSpec> = {
   phoenix: {
     type: 'phoenix',
     price: 39000,
+    starCost: 20,
     category: 'mythic',
     isFlier: true,
     isMythic: true,
@@ -208,6 +233,7 @@ export const VEHICLE_SHOP_CATALOG: Record<string, VehiclePriceSpec> = {
   fenrir: {
     type: 'fenrir',
     price: 42000,
+    starCost: 22,
     category: 'mythic',
     isBike: true,
     isMythic: true,
@@ -216,6 +242,7 @@ export const VEHICLE_SHOP_CATALOG: Record<string, VehiclePriceSpec> = {
   chimera: {
     type: 'chimera',
     price: 46000,
+    starCost: 24,
     category: 'mythic',
     isMythic: true,
     req: { wins: 12, mythicWins: 8, label: '12 Wins & 8 Mythic Wins' }
@@ -223,6 +250,7 @@ export const VEHICLE_SHOP_CATALOG: Record<string, VehiclePriceSpec> = {
   seraphim: {
     type: 'seraphim',
     price: 50000,
+    starCost: 26,
     category: 'mythic',
     isFlier: true,
     isMythic: true,
@@ -231,6 +259,7 @@ export const VEHICLE_SHOP_CATALOG: Record<string, VehiclePriceSpec> = {
   daemon: {
     type: 'daemon',
     price: 65000,
+    starCost: 30,
     category: 'mythic',
     isFlier: true,
     isMythic: true,
@@ -297,18 +326,29 @@ export type UpgradeState = Record<UpgradeSpec['key'], number>;
 export type BoosterInventory = Record<BoosterSpec['id'], number>;
 export type ArmedBoosters = Record<BoosterSpec['id'], boolean>;
 
+export const STAT_CAPS = {
+  runs: 1_000_000,
+  wins: 1_000_000,
+  mythicWins: 1_000_000,
+  bestDrift: 100_000_000,
+  totalCashEarned: 1_000_000_000,
+  winStars: 1_000_000,
+} as const;
+
 export function normalizeStats(raw?: unknown): CareerStats {
   const obj = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
-  const nn = (v: unknown) => {
+  const clampStat = (v: unknown, max: number) => {
     const n = Math.floor(Number(v));
-    return Number.isFinite(n) && n > 0 ? n : 0;
+    if (!Number.isFinite(n) || n <= 0) return 0;
+    return Math.min(max, n);
   };
   return {
-    runs: nn(obj.runs),
-    wins: nn(obj.wins),
-    mythicWins: nn(obj.mythicWins),
-    bestDrift: nn(obj.bestDrift),
-    totalCashEarned: nn(obj.totalCashEarned),
+    runs: clampStat(obj.runs, STAT_CAPS.runs),
+    wins: clampStat(obj.wins, STAT_CAPS.wins),
+    mythicWins: clampStat(obj.mythicWins, STAT_CAPS.mythicWins),
+    bestDrift: clampStat(obj.bestDrift, STAT_CAPS.bestDrift),
+    totalCashEarned: clampStat(obj.totalCashEarned, STAT_CAPS.totalCashEarned),
+    winStars: clampStat(obj.winStars, STAT_CAPS.winStars),
   };
 }
 
@@ -373,6 +413,14 @@ export function getCarPrice(carType: string): number {
   return VEHICLE_SHOP_CATALOG[carType]?.price ?? 2500;
 }
 
+export function getCarStarCost(carType: string): number {
+  const spec = VEHICLE_SHOP_CATALOG[carType];
+  if (!spec) return 3;
+  if (typeof spec.starCost === 'number') return Math.max(0, Math.floor(spec.starCost));
+  if (spec.price <= 0) return 0;
+  return Math.max(1, Math.round(spec.price / 1500));
+}
+
 export function getCarCategory(carType: string): VehicleCategory {
   return VEHICLE_SHOP_CATALOG[carType]?.category ?? 'car';
 }
@@ -413,6 +461,26 @@ export function purchaseVehicle(
     ok: true,
     cash: cash - spec.price,
     unlockedCars: [...base, carType]
+  };
+}
+
+export function purchaseVehicleWithWinStars(
+  winStars: number,
+  unlockedCars: string[],
+  carType: string
+): { ok: boolean; winStars: number; unlockedCars: string[]; spent: number; reason?: string } {
+  const spec = VEHICLE_SHOP_CATALOG[carType];
+  const avail = Math.max(0, Math.floor(Number(winStars) || 0));
+  if (!spec) return { ok: false, winStars: avail, unlockedCars, spent: 0, reason: 'unknown' };
+  const base = normalizeUnlockedCars(unlockedCars);
+  if (base.includes(carType)) return { ok: false, winStars: avail, unlockedCars: base, spent: 0, reason: 'owned' };
+  const cost = getCarStarCost(carType);
+  if (avail < cost) return { ok: false, winStars: avail, unlockedCars: base, spent: 0, reason: 'stars' };
+  return {
+    ok: true,
+    winStars: avail - cost,
+    unlockedCars: [...base, carType],
+    spent: cost,
   };
 }
 
